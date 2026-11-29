@@ -1,0 +1,10 @@
+import {pbkdf2Sync} from 'node:crypto';
+import {writeFileSync,mkdirSync} from 'node:fs';
+const salt='canchaya-local-demo-v1';
+const password=salt+':'+pbkdf2Sync('CanchaYa2026!',salt,100000,32,'sha256').toString('hex');
+const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+const people=[['demo-owner','Equipo CanchaYa','dueno@canchaya.test',password,'owner'],['demo-client','Cliente de prueba','cliente@canchaya.test',password,'client']];
+const courts=[['demo-palma','demo-owner','La Palma · Cancha de ejemplo','Ica','Zona La Palma, Ica · Dirección de ejemplo','Césped sintético y espacio para reunir a tu equipo. Local ficticio para probar el recorrido de reserva.',100,8,23,7,'Césped sintético, Iluminación, Estacionamiento',15,1,1],['demo-parcona','demo-owner','Parcona Fútbol · Ejemplo','Parcona','Zona central de Parcona · Dirección de ejemplo','Una cancha de ejemplo para los partidos de la tarde y la noche. Prueba la disponibilidad y solicita tu horario.',80,9,23,5,'Iluminación, Vestuarios, Tribuna',15,1,1],['demo-subtanjalla','demo-owner','El Encuentro · Ejemplo','Subtanjalla','Zona central de Subtanjalla · Dirección de ejemplo','Espacio de ejemplo para partidos de siete. Organiza tu equipo y recorre el proceso completo.',90,7,24,7,'Césped sintético, Estacionamiento, Vestuarios',15,1,1]];
+let sql=people.map(row=>'INSERT OR IGNORE INTO users(id,name,email,password,role) VALUES('+row.map(quote).join(',')+');').join('\n');
+sql+='\n'+courts.map(row=>'INSERT OR IGNORE INTO courts(id,owner_id,name,district,address,description,price,opening,closing,capacity,amenities,response_minutes,active,demo) VALUES('+row.map(quote).join(',')+');').join('\n');
+mkdirSync('work',{recursive:true});writeFileSync('work/seed.sql',sql);console.log('Datos de ejemplo preparados.');
